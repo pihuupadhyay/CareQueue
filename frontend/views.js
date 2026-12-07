@@ -15,7 +15,9 @@ const iconPaths = {
   edit: '<path d="m4 16-1 5 5-1L20 8l-4-4L4 16Zm10-10 4 4"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13m-7 4v5m3-5v5"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
-  arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>'
+  arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>'
 };
 const destinations = {
   setup: {title: "Simulation setup", href: "index.html", icon: "sliders", step: "01", stage: "Configure", intro: "Set up your scenario, choose how patients are prioritized, and see what happens when the queue starts moving."},
@@ -125,16 +127,23 @@ const headerActions = {
 if (workspaceHospital) document.body.insertAdjacentHTML("beforeend", `
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${Object.entries(iconPaths).map(([name, path]) => `<symbol id="i-${name}" viewBox="0 0 24 24">${path}</symbol>`).join("")}</svg>
   <a class="skip" href="#content">Skip to content</a>
-  <aside class="sidebar">
-    <a class="brand" href="index.html"><span class="brand-mark">${viewIcon("pulse")}</span><span>CareQueue<small>SIMULATION LAB</small></span></a>
+  <aside class="sidebar" id="workspaceSidebar">
+    <div class="sidebar-heading">
+      <a class="brand" href="index.html"><span class="brand-mark">${viewIcon("pulse")}</span><span>CareQueue<small>SIMULATION LAB</small></span></a>
+      <button class="drawer-close" type="button" id="closeMenu" aria-label="Close navigation">${viewIcon("close")}</button>
+    </div>
     <nav aria-label="Workspace pages"><p>WORKSPACE</p>
       ${Object.entries(destinations).map(([key, item]) => `<a href="${item.href}"${key === workspacePage ? ' aria-current="page"' : ""}>${viewIcon(item.icon)} ${item.title}</a>`).join("")}
     </nav>
     <div class="sidebar-note">${viewIcon("info")}<div><b>Simulation only</b><small>Use fictional records, never real patient information.</small></div></div>
   </aside>
+  <div class="drawer-scrim" id="drawerScrim" aria-hidden="true"></div>
   <div class="shell">
     <header class="topbar">
-      <span>Workspace <span class="slash">/</span> <b>${activeDestination.title}</b></span>
+      <div class="topbar-location">
+        <button class="drawer-toggle" type="button" id="openMenu" aria-label="Open navigation" aria-expanded="false" aria-controls="workspaceSidebar">${viewIcon("menu")}</button>
+        <span><span class="topbar-prefix">Workspace <span class="slash">/</span> </span><b>${activeDestination.title}</b></span>
+      </div>
       <div class="hospital-bar"><span class="sandbox"><i></i> ${hospitals[workspaceHospital].name}</span><a class="switch-hospital" href="login.html" id="switchHospital">Switch hospital</a></div>
     </header>
     <main id="content" tabindex="-1">
@@ -160,3 +169,61 @@ if (workspaceHospital) document.body.insertAdjacentHTML("beforeend", `
 document.getElementById("switchHospital")?.addEventListener("click", () => {
   try { sessionStorage.removeItem(activeHospitalKey); } catch { /* Storage is unavailable. */ }
 });
+
+if (workspaceHospital) {
+  const mobile = matchMedia("(max-width: 820px)");
+  const openMenu = document.getElementById("openMenu");
+  const closeMenu = document.getElementById("closeMenu");
+  const sidebar = document.getElementById("workspaceSidebar");
+  const shell = document.querySelector(".shell");
+  const skip = document.querySelector(".skip");
+
+  function setDrawer(open, returnFocus = false) {
+    document.body.classList.toggle("drawer-open", open);
+    openMenu.setAttribute("aria-expanded", String(open));
+    shell.inert = open;
+    skip.inert = open;
+    if (open) {
+      sidebar.setAttribute("role", "dialog");
+      sidebar.setAttribute("aria-modal", "true");
+      sidebar.setAttribute("aria-label", "Workspace navigation");
+      closeMenu.focus();
+    } else {
+      for (const attribute of ["role", "aria-modal", "aria-label"]) sidebar.removeAttribute(attribute);
+      if (returnFocus && mobile.matches) openMenu.focus();
+    }
+  }
+
+  openMenu.addEventListener("click", () => {
+    if (mobile.matches) setDrawer(true);
+  });
+  closeMenu.addEventListener("click", () => setDrawer(false, true));
+  document.getElementById("drawerScrim").addEventListener("click", () => setDrawer(false, true));
+  mobile.addEventListener("change", () => {
+    if (openMenu.getAttribute("aria-expanded") === "true") {
+      setDrawer(false);
+      if (!mobile.matches) sidebar.querySelector('[aria-current="page"]')?.focus();
+    }
+  });
+  sidebar.addEventListener("keydown", event => {
+    if (openMenu.getAttribute("aria-expanded") !== "true") return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setDrawer(false, true);
+    }
+    if (event.key === "Tab") {
+      const focusable = [...sidebar.querySelectorAll("a[href], button:not([disabled])")];
+      const first = focusable[0], last = focusable.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) setDrawer(false);
+  });
+}

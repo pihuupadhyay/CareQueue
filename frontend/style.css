@@ -21,6 +21,10 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .symbols, .sr-only, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip:focus { position: fixed; z-index: 5; top: 8px; left: 8px; background: white; color: var(--accent); padding: 10px; }
 .sidebar { position: fixed; inset: 0 auto 0 0; width: 220px; padding: 27px 16px 19px; background: radial-gradient(ellipse at bottom left, #28254b, transparent 60%), var(--nav); color: #fff; display: flex; flex-direction: column; }
+.sidebar-heading, .topbar-location { display: flex; align-items: center; }
+.sidebar-heading { justify-content: space-between; gap: 6px; }
+.topbar-location { min-width: 0; gap: 9px; }
+.drawer-toggle, .drawer-close, .drawer-scrim { display: none; }
 .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px; font-size: 20px; font-weight: 800; letter-spacing: -.6px; }
 .brand-mark { display: grid; place-items: center; border-radius: 12px; width: 40px; height: 40px; flex: none; background: linear-gradient(135deg, #7861fa, #533cce); color: white; box-shadow: 0 4px 16px #6552ef62; }
 .brand-mark svg { width: 23px; height: 23px; }
@@ -231,19 +235,35 @@ body[data-page="login"] { background: radial-gradient(ellipse at 80% 2%, #ece6fd
   .queue-grid { grid-template-columns: minmax(0, 1fr) minmax(175px, .43fr); }
 }
 @media (max-width: 820px) {
-  .sidebar { position: static; width: auto; padding: 12px 13px; gap: 10px; }
-  .brand { font-size: 17px; }
-  .brand-mark { width: 33px; height: 33px; }
-  nav { margin: 0; display: flex; flex-wrap: wrap; gap: 3px; }
-  nav a { padding: 6px 8px; font-size: 11px; }
-  nav a svg { width: 14px; height: 14px; }
-  nav p, .sidebar-note { display: none; }
+  .sidebar {
+    z-index: 21; width: min(295px, 86vw); padding: 16px 14px max(14px, env(safe-area-inset-bottom));
+    transform: translateX(-100%); visibility: hidden; overflow-y: auto; overscroll-behavior: contain;
+  }
+  .drawer-open .sidebar { transform: none; visibility: visible; }
+  .drawer-open { overflow: hidden; }
+  .sidebar nav { margin: 26px 0 16px; }
+  .sidebar nav a { min-height: 44px; }
+  .drawer-toggle, .drawer-close {
+    display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px;
+    padding: 0; border: 1px solid var(--line); border-radius: 10px; background: #f7f5fe; color: var(--accent-dark);
+  }
+  .drawer-toggle:hover { background: #eee8ff; }
+  .drawer-close { border-color: #3d4360; background: #242a47; color: white; }
+  .drawer-close:hover { background: #36345d; }
+  .drawer-toggle svg, .drawer-close svg { width: 20px; height: 20px; }
+  .drawer-scrim { display: block; position: fixed; inset: 0; z-index: 20; background: #10132686; visibility: hidden; opacity: 0; pointer-events: none; }
+  .drawer-open .drawer-scrim { visibility: visible; opacity: 1; pointer-events: auto; }
   .shell { margin-left: 0; }
+}
+@media (max-width: 820px) and (prefers-reduced-motion: no-preference) {
+  .sidebar { transition: transform .22s ease, visibility .22s; }
+  .drawer-scrim { transition: opacity .22s ease, visibility .22s; }
 }
 @media (max-width: 630px) {
   main, .topbar { padding-left: 12px; padding-right: 12px; }
   main { padding-top: 18px; }
-  .topbar { min-height: 42px; gap: 8px; align-items: flex-start; }
+  .topbar { min-height: 54px; gap: 8px; }
+  .topbar-prefix { display: none; }
   .hospital-bar { max-width: 60%; }
   .login-shell { justify-content: flex-start; padding: 16px 12px; }
   .login-top { margin-bottom: 11px; }
