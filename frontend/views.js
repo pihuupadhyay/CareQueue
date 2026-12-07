@@ -183,6 +183,7 @@ if (workspaceHospital) {
     openMenu.setAttribute("aria-expanded", String(open));
     shell.inert = open;
     skip.inert = open;
+    sidebar.inert = mobile.matches && !open;
     if (open) {
       sidebar.setAttribute("role", "dialog");
       sidebar.setAttribute("aria-modal", "true");
@@ -203,6 +204,8 @@ if (workspaceHospital) {
     if (openMenu.getAttribute("aria-expanded") === "true") {
       setDrawer(false);
       if (!mobile.matches) sidebar.querySelector('[aria-current="page"]')?.focus();
+    } else {
+      sidebar.inert = mobile.matches;
     }
   });
   sidebar.addEventListener("keydown", event => {
@@ -226,4 +229,5 @@ if (workspaceHospital) {
   window.addEventListener("pageshow", event => {
     if (event.persisted) setDrawer(false);
   });
+  setDrawer(false);
 }
