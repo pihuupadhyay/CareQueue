@@ -1,81 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CareQueue — Emergency Flow</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a2e">
+  <title>Simulation setup · CareQueue</title>
+  <link rel="stylesheet" href="style.css?v=9">
+  <script src="workspace.js?v=8" defer></script>
+  <script src="views.js?v=5" defer></script>
+  <script src="script.js?v=5" defer></script>
 </head>
-<body>
-<aside class="rail"><div class="logo">cq<span>+</span></div><div class="nav active">⌂</div><div class="nav">♡</div><div class="nav">▤</div><div class="rail-foot">CQ</div></aside>
-<div class="shell">
-<header class="topbar"><div>OPERATIONS <span>/</span> <b>Emergency flow</b></div><small>SIMULATION ENVIRONMENT</small><div class="avatar">ER</div></header>
-<main>
-<section class="hero">
- <div class="hero-copy"><p class="eyebrow">CAREQUEUE · PATIENT FLOW</p><h1>A clearer view of<br><em>who needs care next.</em></h1>
- <p class="intro">A priority-led scheduling workspace for coordinating patient arrivals, clinical urgency and doctor availability.</p><div class="hero-tags"><span>01&nbsp; INTAKE</span><span>02&nbsp; PRIORITISE</span><span>03&nbsp; ASSIGN</span></div>
- <div class="ready"><i></i> Simulation ready <b>·</b> 12-hour clock</div></div>
- <div class="art" aria-label="Decorative hospital care illustration"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-  <div class="sun"></div><div class="cross">+</div><div class="float-card"> <b>ER</b><small>Care in progress</small></div>
-  <svg viewBox="0 0 420 230" role="img" aria-label="Illustration of a care team">
-   <rect x="265" y="45" width="112" height="145" rx="17" fill="#d8e8dc"/><rect x="280" y="62" width="82" height="105" rx="9" fill="#fbfcf7"/>
-   <path d="M321 87v36m-18-18h36" stroke="#75a58b" stroke-width="8" stroke-linecap="round"/>
-   <rect x="48" y="157" width="192" height="43" rx="12" fill="#78a68e"/><rect x="65" y="143" width="158" height="23" rx="12" fill="#f6faf5"/>
-   <path d="M74 200v18m151-18v18" stroke="#47745e" stroke-width="7" stroke-linecap="round"/>
-   <circle cx="150" cy="91" r="28" fill="#d79c78"/><path d="M122 90c-2-29 46-43 59-8-13-7-25-8-38-3-8 3-14 8-21 11" fill="#354c49"/>
-   <path d="M110 150c5-30 22-42 40-42 22 0 38 14 42 42" fill="#477f70"/><path d="M128 123l22 20 22-20" fill="none" stroke="#f7faf6" stroke-width="6" stroke-linecap="round"/>
-   <circle cx="335" cy="188" r="14" fill="#d79c78"/><path d="M317 186c0-24 33-29 37-5-11-5-23-3-37 5" fill="#354c49"/><path d="M305 222c2-20 14-29 29-29 17 0 27 12 30 29" fill="#d3a45d"/>
-   <path d="M20 220c90-32 120-2 190-14s120-23 190 13" fill="none" stroke="#c4d8c9" stroke-width="2"/>
-  </svg>
- </div>
-</section>
-<section class="metrics">
- <article><label>Patients registered</label><strong id="totalPatients">5</strong><small>In this simulation</small></article>
- <article><label>Doctors on duty</label><strong id="totalDoctors">2</strong><small>Scheduling resources</small></article>
- <article><label>Average wait</label><strong id="averageWait">—</strong><small>Arrival to treatment</small></article>
- <article><label>Longest wait</label><strong id="maxWait">—</strong><small>Single patient</small></article>
-</section>
-<section class="columns">
- <article class="card intake">
-  <div class="heading"><div><p class="eyebrow">01 / INTAKE</p><h2>Register a patient</h2></div><small>NEW ENTRY</small></div>
-  <form id="patientForm">
-   <div class="two"><label>Patient ID<input id="patientId" type="number" min="1" placeholder="e.g. 106" required></label><label>Arrival time<div class="time-picker" id="arrivalPicker" aria-label="Arrival time">
-    <label class="time-part"><span>HOUR</span><select id="arrivalHour" aria-label="Arrival hour"></select></label>
-    <span class="time-colon">:</span>
-    <label class="time-part"><span>MIN</span><select id="arrivalMinute" aria-label="Arrival minute"></select></label>
-    <label class="time-part meridiem"><span>PERIOD</span><select id="arrivalPeriod" aria-label="AM or PM"><option>AM</option><option selected>PM</option></select></label>
-   </div></label></div>
-   <label>Severity level<select id="severity">
-    <option value="10">10 · Critical — immediate attention</option><option value="9">9 · Very urgent</option><option value="8" selected>8 · High urgency</option><option value="7">7 · Urgent</option><option value="6">6 · Moderate-high</option><option value="5">5 · Moderate</option><option value="4">4 · Lower urgency</option><option value="3">3 · Stable</option><option value="2">2 · Minor</option><option value="1">1 · Non-urgent</option>
-   </select></label>
-   <div class="severity-note"><div class="scale"><i></i><i></i><i></i></div><p><b>What does severity mean?</b>A simplified demo urgency score: 10 is most urgent; 1 is least urgent. This is a scheduling input, not a clinical diagnosis or real triage assessment.</p></div>
-   <label>Estimated treatment duration<div class="duration"><input id="treatment" type="number" min="1" max="1440" value="45" required><span>minutes</span></div></label>
-   <button class="dark" type="submit">Add to patient list <b>↗</b></button>
-  </form>
-  <div class="rule"></div><div class="heading"><div><p class="eyebrow">02 / RESOURCES</p><h2>Doctor availability</h2></div></div>
-  <label class="doctor-setting">Doctors available <input id="doctors" type="number" min="1" max="20" value="2"></label>
-  <div class="actions"><button class="green" id="runButton">Run scheduling →</button><button class="light" id="resetButton">Reset</button></div>
-  <p id="statusMessage" class="status" role="status">Sample patients are loaded. Ready to simulate.</p>
- </article>
- <article class="card patients">
-  <div class="heading"><div><p class="eyebrow">LIVE REGISTER</p><h2>Waiting room</h2></div><span class="count" id="patientCount">05 patients</span></div>
-  <div class="scroll"><table><thead><tr><th>PATIENT</th><th>ARRIVAL</th><th>SEVERITY</th><th>CARE TIME</th></tr></thead><tbody id="patientTable"></tbody></table></div>
-  <div class="legend"><span><i class="high"></i> High urgency</span><span><i class="mid"></i> Moderate</span><span><i class="low"></i> Stable</span></div>
-  <div class="insight"><b>✳ &nbsp;Scheduling rule</b><p>When a doctor becomes free, the highest-severity patient already waiting is selected. Earlier arrival breaks a severity tie.</p></div>
- </article>
-</section>
-<section class="charts">
- <article class="card"><div class="heading"><div><p class="eyebrow">03 / PATIENT MIX</p><h2>Urgency distribution</h2></div><small>BY SEVERITY BAND</small></div>
-  <div class="donut-row"><div class="donut" id="donut"><div><b id="donutTotal">5</b><small>patients</small></div></div>
-   <div class="donut-legend"><p><i class="high"></i> High <small>8–10</small><b id="highCount">3</b></p><p><i class="mid"></i> Moderate <small>5–7</small><b id="midCount">1</b></p><p><i class="low"></i> Lower <small>1–4</small><b id="lowCount">1</b></p></div></div>
- </article>
- <article class="card"><div class="heading"><div><p class="eyebrow">04 / DOCTOR LOAD</p><h2>Workload by doctor</h2></div><small>TREATMENT MINUTES</small></div><div id="workload" class="workload"><p class="empty">Run the simulation to see doctor workload.</p></div></article>
-</section>
-<section class="card schedule">
- <div class="heading"><div><p class="eyebrow">05 / OUTPUT</p><h2>Today’s treatment schedule</h2><p class="sub">A chronological view of each doctor’s assigned patients.</p></div><span class="status-tag" id="scheduleStatus">NOT RUN</span></div>
- <div id="timeline" class="timeline"><p class="empty">The doctor timeline will appear here after simulation.</p></div>
- <div class="scroll"><table><thead><tr><th>PATIENT</th><th>ASSIGNED DOCTOR</th><th>START TIME</th><th>FINISH TIME</th><th>WAITING TIME</th></tr></thead><tbody id="scheduleTable"><tr><td colspan="5" class="empty">No schedule generated yet.</td></tr></tbody></table></div>
-</section>
-<footer><span>CAREQUEUE · A scheduling simulation concept</span><span>Not for real-world medical triage or clinical decisions.</span></footer>
-</main></div><script src="script.js"></script></body></html>
+<body data-page="setup">
+  <noscript>CareQueue needs JavaScript to run the simulator.</noscript>
+</body>
+</html>

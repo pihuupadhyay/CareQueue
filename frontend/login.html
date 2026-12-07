@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a2e">
+  <title>Hospital sign-in · CareQueue</title>
+  <link rel="stylesheet" href="style.css?v=9">
+  <script src="workspace.js?v=8" defer></script>
+</head>
+<body data-page="login">
+  <main class="login-shell" id="content">
+    <div class="login-top">
+      <div class="login-brand"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg></span><span>CareQueue <small>SIMULATION LAB</small></span></div>
+      <span class="sandbox"><i aria-hidden="true"></i> Demo environment</span>
+    </div>
+    <div class="login-card">
+      <div class="login-intro">
+        <div class="login-story">
+          <p class="eyebrow">PATIENT FLOW SIMULATOR</p>
+          <p class="login-tagline">See how care<br>moves.</p>
+          <p class="login-description">Test staffing and scheduling decisions with fictional patients before comparing outcomes.</p>
+        </div>
+        <figure class="login-art"><img src="art/signin.jpg" width="960" height="640" alt="" fetchpriority="high"></figure>
+        <div class="login-workflow" aria-hidden="true"><span>Intake</span><span>Scheduling</span><span>Analytics</span></div>
+      </div>
+      <section class="login-options" aria-labelledby="hospital-title">
+        <p class="eyebrow">HOSPITAL SIGN-IN</p>
+        <h1 id="hospital-title">Choose your hospital</h1>
+        <p class="login-lead">Open a demo workspace. Each hospital keeps its own queue and settings in this browser.</p>
+        <form id="hospitalChoices" class="hospital-choices" aria-label="Demo hospital workspaces"></form>
+        <div class="demo-warning">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+          <div><b>No account or password needed</b><p>This simulator is not access-controlled. Use fictional data only.</p></div>
+        </div>
+        <p id="loginStatus" class="panel-copy" role="status"></p>
+        <noscript>CareQueue needs JavaScript to open a demo workspace.</noscript>
+      </section>
+    </div>
+    <div class="login-footer"><span>CareQueue · Simulation Lab</span><span>Fictional hospitals. Not affiliated with any real hospital.</span></div>
+  </main>
+</body>
+</html>
