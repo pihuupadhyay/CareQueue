@@ -6,25 +6,51 @@ const presets = {
   empty: []
 };
 const storageKey = workspaceHospital === "demo" ? "carequeue-workspace-v1" : `carequeue-workspace-v1:${workspaceHospital}`;
-const policyNames = {priority: "Severity first", fifo: "First come, first served"};
+const workspaceVersion = 2;
+const legacyHospitalPresets = {demo: "steady", harbor: "surge", cedar: "empty"};
+const policyNames = {priority: "Severity + arrival time", fifo: "First come, first served"};
 const bandNames = {high: "High", mid: "Moderate", low: "Low"};
 const fromPreset = name => presets[name].map(([id, arrival, severity, treatment]) => ({id, arrival, severity, treatment}));
 const inRange = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
 const validPatient = p => p && inRange(p.id, 1, 999999) && inRange(p.arrival, 0, 1439) &&
   inRange(p.severity, 1, 10) && inRange(p.treatment, 1, 1440);
 
+function matchesPreset(entries, name) {
+  return entries.length === presets[name].length && entries.every((p, i) => {
+    const [id, arrival, severity, treatment] = presets[name][i];
+    return p.id === id && p.arrival === arrival && p.severity === severity && p.treatment === treatment;
+  });
+}
+
+function storeWorkspace(state) {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({...state, version: workspaceVersion}));
+  } catch {
+    // Saving is optional.
+  }
+}
+
 function restore() {
+  const hospital = hospitals[workspaceHospital] ?? hospitals.demo;
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (saved && Array.isArray(saved.patients) && saved.patients.every(validPatient) &&
       new Set(saved.patients.map(p => p.id)).size === saved.patients.length &&
       inRange(saved.doctors, 1, 20) && Object.hasOwn(policyNames, saved.policy)) {
-      return {...saved, scenario: Object.hasOwn(presets, saved.scenario) ? saved.scenario : "", hasRun: saved.hasRun === true};
+      const state = {...saved, scenario: Object.hasOwn(presets, saved.scenario) ? saved.scenario : "", hasRun: saved.hasRun === true};
+      if (state.version !== workspaceVersion) {
+        const oldPreset = legacyHospitalPresets[workspaceHospital];
+        // Replace retired samples, but leave custom queues and staffing untouched.
+        if (oldPreset && state.scenario === oldPreset && matchesPreset(state.patients, oldPreset)) {
+          Object.assign(state, {scenario: hospital.preset, patients: fromPreset(hospital.preset), hasRun: false});
+        }
+        storeWorkspace(state);
+      }
+      return state;
     }
   } catch {
     // Storage may be disabled; the simulator still works for this session.
   }
-  const hospital = hospitals[workspaceHospital] ?? hospitals.demo;
   return {patients: fromPreset(hospital.preset), doctors: hospital.doctors, policy: "priority", scenario: hospital.preset, hasRun: false};
 }
 
@@ -34,11 +60,7 @@ let editing = null;
 let doctorScope = "all";
 
 function saveWorkspace() {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify({patients, doctors, policy, scenario, hasRun}));
-  } catch {
-    // Saving is optional.
-  }
+  storeWorkspace({patients, doctors, policy, scenario, hasRun});
 }
 
 const pad = n => String(n).padStart(2, "0");

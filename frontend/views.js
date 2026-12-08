@@ -33,8 +33,9 @@ const views = {
     <div class="setup-fields">
       <label>Load scenario<select id="scenario" aria-describedby="scenarioNotice"><option value="" disabled>Custom queue</option><option value="steady">Steady arrivals</option><option value="surge">Arrival surge</option><option value="empty">Empty queue</option></select></label>
       <label>Doctors<input id="doctors" type="number" min="1" max="20" step="1" required></label>
-      <label>Scheduling policy<select id="policy"><option value="priority">Severity first</option><option value="fifo">First come, first served</option></select></label>
+      <label>Scheduling policy<select id="policy" aria-describedby="policyHelp"><option value="priority">Severity + arrival time</option><option value="fifo">First come, first served</option></select></label>
     </div>
+    <p id="policyHelp" class="panel-copy">The <b>Severity + arrival time</b> policy considers only patients who have arrived. It prioritizes urgency and uses earlier arrival to break ties.</p>
     <div class="scenario-tip">
       <span class="scenario-icon">${viewIcon("info")}</span>
       <div><strong>What does Load scenario do?</strong><p id="scenarioNotice">It fills or clears the queue with fictional sample patients. It replaces any existing patients after confirmation, but keeps your doctor count and scheduling policy.</p>
