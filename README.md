@@ -21,8 +21,4 @@ The [C++17 implementation](cpp/main.cpp) sorts patients by arrival time, uses a 
 
 For **n** patients and **d** doctors, sorting and scheduling take **O(n log n + n log d)** time after doctor initialization, which is **O(d log d)** at worst. Space is **O(n + d)**. These bounds describe the C++ implementation; the browser demo applies the same queue policy in JavaScript using arrays.
 
-## Uses
-
-Try staffing and patient-arrival scenarios, compare queue policies, or use CareQueue to learn how priority queues and heaps work in a multi-doctor setting.
-
 *For fictional data only. Not for clinical triage or real patient care.*
